@@ -14,8 +14,8 @@ These status effects are best used to describe any stat upgrades and passives. A
 
 # Stacking
 To turn on stacking, you must enable the boolean `Stackable` in your created scriptable object.
-If a status effect is stackable, when you reapply the same type of status effect, the Override() function is called.
-If a status effect is not stackable, when you reapply the same type of status effect, the Cancel() function is called for the old effect.
+If a status effect is stackable, when you reapply the same type of status effect, the Override() function is called, and the OnApply() function is not called.
+If a status effect is not stackable, when you reapply the same type of status effect, the Cancel() function is called for the old effect, and the OnApply() function is called on the new effect.
 
 # Guide
 ## Duration-based Template
