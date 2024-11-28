@@ -172,6 +172,7 @@ public class PermanentTemplateStatusEffectSO : StatusEffectSO
     {
         EntityStatusEffector entityStatusEffector = collision.gameObject.GetComponent<EntityStatusEffector>(); // tries to get the component from the object
         if(entityStatusEffector == null) collision.gameObject.GetComponentInParent<EntityStatusEffector>(); // if it fails, tries to get the component from the parent object
+        if(entityStatusEffector == null) return; // if it still fails, don't do anything below
 
         entityStatusEffector.ApplyStatusEffect(burnStatusEffect, gameObject); // applies the burn status effect to the entity
     }
