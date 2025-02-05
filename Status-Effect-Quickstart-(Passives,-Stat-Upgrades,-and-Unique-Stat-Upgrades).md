@@ -14,7 +14,7 @@ These status effects are best used to describe any stat upgrades and passives. A
 
 # Stacking
 To turn on stacking, you must enable the boolean `Stackable` in your created scriptable object.
-- If a status effect is stackable, when you reapply the same type of status effect, the Override() function is called, and the OnApply() function is not called.
+- If a status effect is stackable, when you reapply the same type of status effect, the OnStack() function is called, and the OnApply() function is not called.
 - If a status effect is not stackable, when you reapply the same type of status effect, the Cancel() function is called for the old effect, and the OnApply() function is called on the new effect.
 
 # Guide
@@ -50,13 +50,13 @@ public class DurationTemplateStatusEffectSO : DurationStatusEffectSO
         // your logic for when the effect is cancelled
     }
 
-    public override bool Override(StatusEffectSO newStatusEffect)
+    private protected override void OnStack(StatusEffectSO newStatusEffect)
     {
-        if (!base.Override(newStatusEffect)) return false;
+        base.OnStack(newStatusEffect);
+
+        DurationStatusEffectSO overridingStatusEffect = newStatusEffect as DurationStatusEffectSO;
 
         // your logic for when the effect is stacked
-
-        return true;
     }
 }
 ```
@@ -99,13 +99,13 @@ public class TickTemplateStatusEffectSO : TickStatusEffectSO
         // your logic for when the effect is cancelled
     }
 
-    public override bool Override(StatusEffectSO newStatusEffect)
+    private protected override void OnStack(StatusEffectSO newStatusEffect)
     {
-        if (!base.Override(newStatusEffect)) return false;
+        base.OnStack(newStatusEffect);
+
+        DurationStatusEffectSO overridingStatusEffect = newStatusEffect as DurationStatusEffectSO;
 
         // your logic for when the effect is stacked
-
-        return true;
     }
 }
 ```
@@ -133,13 +133,13 @@ public class PermanentTemplateStatusEffectSO : StatusEffectSO
         // your logic for when the effect is cancelled
     }
 
-    public override bool Override(StatusEffectSO newStatusEffect)
+    private protected override void OnStack(StatusEffectSO newStatusEffect)
     {
-        if (!base.Override(newStatusEffect)) return false;
+        base.OnStack(newStatusEffect);
+
+        DurationStatusEffectSO overridingStatusEffect = newStatusEffect as DurationStatusEffectSO;
 
         // your logic for when the effect is stacked
-
-        return true;
     }
 }
 ```
@@ -165,15 +165,12 @@ public class PermanentTemplateStatusEffectSO : StatusEffectSO
 ```c#
 [SerializeField] private StatusEffectSO burnStatusEffect;
 ```
-2. Get a reference to the EntityStatusEffector. You can do this however you like. In this example, a roblox-like obby lava block uses OnCollisionStay to find a reference.
-3. Apply the status effect using `ApplyStatusEffect(StatusEffectSO statusEffect, GameObject source)` where `statusEffect` is the effect being applied and `source` is the object applying the effect.
+2. Get a reference to the object you want to apply the status effect to. You can do this however you like. In this example, a roblox-like obby lava block uses OnCollisionStay to find a reference.
+3. Apply the status effect using `public static void TryApplyStatusEffect(GameObject target, StatusEffectSO statusEffect, GameObject source)` where `target` is the gameObject of the Entity victim, `statusEffect` is the effect being applied, and `source` is the object applying the effect.
 ```c#
     private void OnCollisionStay(Collision collision)
     {
-        EntityStatusEffector entityStatusEffector = collision.gameObject.GetComponent<EntityStatusEffector>(); // tries to get the component from the object
-        if(entityStatusEffector == null) collision.gameObject.GetComponentInParent<EntityStatusEffector>(); // if it fails, tries to get the component from the parent object
-        if(entityStatusEffector == null) return; // if it still fails, don't do anything below
-
-        entityStatusEffector.ApplyStatusEffect(burnStatusEffect, gameObject); // applies the burn status effect to the entity
+        // tries to apply the burn status effect to the collided object. gameObject is passed as the last parameter because this lava block is the source.
+        EntityStatusEffector.TryApplyStatusEffect(collision.gameObject, burnStatusEffect, gameObject); 
     }
 ```
